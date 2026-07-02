@@ -1,0 +1,264 @@
+<!-- ADD THIS SECTION BELOW .stats -->
+
+<div class="leaderboard">
+
+  <div class="board-card">
+    <h3>🔥 Daily Streak</h3>
+    <div id="streakValue">0 Days</div>
+  </div>
+
+  <div class="board-card">
+    <h3>🏆 Highest Streak Holder</h3>
+    <div id="topPlayer">
+      ZACK — 12 Days
+    </div>
+  </div>
+
+</div>
+/* ADD THIS CSS */
+
+.leaderboard{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:18px;
+  margin-bottom:20px;
+}
+
+.board-card{
+
+  background:
+    rgba(255,255,255,0.04);
+
+  border:
+    1px solid rgba(255,255,255,0.06);
+
+  border-radius:18px;
+
+  padding:18px;
+
+  backdrop-filter:blur(10px);
+
+  box-shadow:
+    0 4px 20px rgba(0,0,0,0.2);
+
+}
+
+.board-card h3{
+  color:var(--fd-mint);
+  margin-bottom:10px;
+  font-size:1rem;
+}
+
+.board-card div{
+  font-size:1.3rem;
+  font-weight:700;
+  color:white;
+}
+
+@media(max-width:768px){
+
+  .leaderboard{
+    grid-template-columns:1fr;
+  }
+
+}
+/* =========================
+   DAILY STREAK SYSTEM
+========================= */
+
+/* ADD THESE VARIABLES */
+
+let currentStreak =
+parseInt(
+  localStorage.getItem("dailyStreak")
+) || 0;
+
+let highestStreak =
+parseInt(
+  localStorage.getItem("highestStreak")
+) || 12;
+
+let highestPlayer =
+localStorage.getItem("highestPlayer")
+|| "ZACK";
+
+let lastPlayed =
+localStorage.getItem("lastPlayed");
+
+/* UPDATE UI */
+
+function updateLeaderboard(){
+
+  document.getElementById(
+    "streakValue"
+  ).innerText =
+    currentStreak + " Days";
+
+  document.getElementById(
+    "topPlayer"
+  ).innerText =
+    highestPlayer +
+    " — " +
+    highestStreak +
+    " Days";
+}
+
+/* CHECK DAILY LOGIN */
+
+function checkDailyStreak(){
+
+  const today =
+  new Date().toDateString();
+
+  if(lastPlayed === today){
+
+    updateLeaderboard();
+    return;
+  }
+
+  const yesterday =
+  new Date();
+
+  yesterday.setDate(
+    yesterday.getDate()-1
+  );
+
+  if(
+    lastPlayed ===
+    yesterday.toDateString()
+  ){
+
+    currentStreak++;
+
+  }else{
+
+    currentStreak = 1;
+  }
+
+  localStorage.setItem(
+    "dailyStreak",
+    currentStreak
+  );
+
+  localStorage.setItem(
+    "lastPlayed",
+    today
+  );
+
+  /* Highest streak */
+
+  if(currentStreak > highestStreak){
+
+    highestStreak =
+    currentStreak;
+
+    highestPlayer =
+    "You";
+
+    localStorage.setItem(
+      "highestStreak",
+      highestStreak
+    );
+
+    localStorage.setItem(
+      "highestPlayer",
+      highestPlayer
+    );
+  }
+
+  updateLeaderboard();
+}
+/* =========================
+   LEVEL COMPLETE POPUP
+========================= */
+
+/* ADD THIS FUNCTION */
+
+function showLevelComplete(){
+
+  const popup =
+  document.createElement("div");
+
+  popup.className =
+  "level-popup";
+
+  popup.innerHTML = `
+
+    <div class="popup-card">
+
+      <h2>🏆 Level Complete</h2>
+
+      <p>
+        Current Daily Streak
+      </p>
+
+      <div class="popup-streak">
+        🔥 ${currentStreak} Days
+      </div>
+
+      <div class="popup-board">
+
+        <h3>
+          Highest Streak Holder
+        </h3>
+
+        <div>
+          ${highestPlayer}
+          — ${highestStreak} Days
+        </div>
+
+      </div>
+
+      <button onclick="closePopup()">
+        Continue
+      </button>
+
+    </div>
+  `;
+
+  document.body.appendChild(
+    popup
+  );
+}
+
+/* CLOSE POPUP */
+
+function closePopup(){
+
+  const popup =
+  document.querySelector(
+    ".level-popup"
+  );
+
+  if(popup){
+    popup.remove();
+  }
+}
+/* =========================
+   INITIALIZE
+========================= */
+
+/* ADD THIS AT THE END */
+
+checkDailyStreak();
+updateLeaderboard();
+/* =========================
+   TRIGGER POPUP AFTER LEVEL
+========================= */
+
+/* REPLACE YOUR CURRENT
+   LEVEL COMPLETE BLOCK
+   WITH THIS
+*/
+
+if(path.length === dots.length){
+
+  gameOver = true;
+
+  successSound();
+
+  message.innerHTML =
+  "🏁 Puzzle Complete!";
+
+  showLevelComplete();      
+}  
